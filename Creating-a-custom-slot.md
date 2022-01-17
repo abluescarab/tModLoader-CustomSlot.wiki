@@ -1,3 +1,9 @@
+## Contents
+1. [Creating a basic slot](#creating-a-basic-slot)
+2. [Adding a UIState](#adding-a-uistate)
+3. [Activating the UI](#activating-the-ui)
+
+## Creating a basic slot
 A basic inventory slot can be created by creating a new `CustomItemSlot` with no parameters:
 ```csharp
 CustomItemSlot mySlot = new CustomItemSlot();
@@ -13,6 +19,7 @@ CustomItemSlot mySlot = new CustomItemSlot(ItemSlot.Context.InventoryItem,
 ```
 Check the [[slot properties|Slot properties]] page to see how you can customize the slot's appearance and functionality.
 
+## Adding a UIState
 The first step to creating a custom slot is adding a new `UIState`, or you can derive one from [[AccessorySlotsUI|Using AccessorySlotsUI]] if you want custom accessory slots.
 ```csharp
 using Terraria.UI;
@@ -51,6 +58,7 @@ public class MySlotUI : UIState {
     }
 }
 ```
+## Activating the UI
 After that, you'll want to activate the UI in your main mod file.
 ```csharp
 using Terraria.UI;
@@ -90,4 +98,4 @@ public class MyMod : Mod {
     }
 }
 ```
-Then just customize your item slot and add any additional functionality.
+Then you can customize your item slot and add any additional functionality.
