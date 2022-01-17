@@ -7,7 +7,6 @@ This is a collection of files you can use to easily create your own custom slot 
 ## Contents
 1. [How to use these files](#how-to-use-these-files)
 2. [Reporting bugs and making suggestions](#reporting-bugs-and-making-suggestions)
-3. [Known issues](#known-issues)
 
 ## How to use these files
 To add the files to your project, you can either [download this repository](https://github.com/abluescarab/tModLoader-CustomSlot/archive/master.zip) or add it as a submodule in Git using a GUI or the command line. To clone the repository into a subfolder named `CustomSlot`:
