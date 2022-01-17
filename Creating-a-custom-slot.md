@@ -1,8 +1,3 @@
-## Contents
-1. [Creating a basic slot](#creating-a-basic-slot)
-2. [Adding a UIState](#adding-a-uistate)
-3. [Activating the UI](#activating-the-ui)
-
 ## Creating a basic slot
 A basic inventory slot can be created by creating a new `CustomItemSlot` with no parameters:
 ```csharp
