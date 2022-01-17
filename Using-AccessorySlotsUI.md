@@ -42,3 +42,15 @@ The `Panel` is the `UIPanel` instance that stores and displays the slots and can
 ## Methods
 ### OnInitialize
 The `OnInitialize` method is called when the game is started. The default method initializes all of the panel components.
+
+### DrawSelf
+The `DrawSelf` is called when drawing the panel on the screen.
+
+### MoveToCustomPosition
+`MoveToCustomPosition` moves the panel to the custom position chosen by the player.
+
+### CalculatePosition
+`CalculatePosition` is mostly based on Terraria's source code. It calculates the position of the panel when the player has chosen a built-in location.
+
+### ResetPosition
+`ResetPosition` resets the position even when the panel is set to a custom location.
