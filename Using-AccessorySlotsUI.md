@@ -41,10 +41,10 @@ The `Panel` is the `UIPanel` instance that stores and displays the slots and can
 
 ## Methods
 ### OnInitialize
-The `OnInitialize` method is called when the game is started. The default method initializes all of the panel components.
+The `OnInitialize` method is called when the game is started. The default method initializes all of the panel components. You can update any of the components during this method or override them completely to create something else.
 
 ### DrawSelf
-The `DrawSelf` is called when drawing the panel on the screen.
+The `DrawSelf` method is called when drawing the panel on the screen.
 
 ### MoveToCustomPosition
 `MoveToCustomPosition` moves the panel to the custom position chosen by the player.
