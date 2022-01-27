@@ -30,7 +30,7 @@ public class MySlotUI : UIState {
     public override void OnInitialize() {
         // add a texture to display when the accessory slot is empty
         CroppedTexture2D emptyTexture = new CroppedTexture2D(
-            ModContent.GetInstance<MyMod>().GetTexture("MyTexture"),
+            mod.GetTexture("MyTexture"),
             CustomItemSlot.DefaultColors.EmptyTexture);
 
         MyNormalSlot = new CustomItemSlot(); // leave blank for a plain inventory space
