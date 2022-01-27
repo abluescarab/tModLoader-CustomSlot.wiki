@@ -4,7 +4,7 @@ Type: `enum`
 Used to determine the armor icon when the slot has an armor context and no empty texture.
 
 ### BackgroundTexture
-Type: [CroppedTexture2D](../../blob/main/CroppedTexture2D.cs)
+Type: [CroppedTexture2D](../blob/main/CroppedTexture2D.cs)
 
 The background texture of the slot, typically a square.
 
@@ -14,7 +14,7 @@ Type: `int`
 The context of the slot (`ItemSlot.Context`), used to determine default behavior.
 
 ### EmptyTexture
-Type: [CroppedTexture2D](../../blob/main/CroppedTexture2D.cs)
+Type: [CroppedTexture2D](../blob/main/CroppedTexture2D.cs)
 
 A texture to draw inside the background when the slot is empty.
 
@@ -44,7 +44,7 @@ Type: `bool`
 Whether the item is visible on the player (usually determined by the toggle visibility button).
 
 ### Partner
-Type: [CustomItemSlot](../../blob/main/UI/CustomItemSlot.cs)
+Type: [CustomItemSlot](../blob/main/UI/CustomItemSlot.cs)
 
 A slot to swap items with when this one is right-clicked.
 
