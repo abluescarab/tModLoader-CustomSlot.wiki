@@ -1,7 +1,7 @@
-#### ItemPlaced
-Arguments: `object sender, ItemPlacedEventArgs e`
+#### ItemChanged
+Arguments: `object sender, ItemChangedEventArgs e`
 
-Fires when a valid item is placed in the slot.
+Fires whenever the item in the slot is changed.
 
 #### ItemVisibilityChanged
 Arguments: `object sender, ItemVisibilityChangedEventArgs e`
