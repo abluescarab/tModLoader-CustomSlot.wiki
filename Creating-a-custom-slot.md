@@ -28,7 +28,7 @@ public class MySlotUI : UIState {
     }
 
     public override void OnInitialize() {
-        // add a texture to display when the accessory slot is empty
+        // Add a texture to display when the accessory slot is empty
         CroppedTexture2D emptyTexture = new CroppedTexture2D(
             mod.GetTexture("MyTexture"),
             CustomItemSlot.DefaultColors.EmptyTexture);
@@ -40,16 +40,30 @@ public class MySlotUI : UIState {
             HoverText = "Accessories" // try to describe what will go into the slot
         };
 
-        // you can set these once or change them in DrawSelf()
+        // You can set these once or change them in DrawSelf()
         MyNormalSlot.Left.Set(100, 0);
         MyNormalSlot.Top.Set(100, 0);
 
         MyAccessorySlot.Left.Set(150, 0);
         MyAccessorySlot.Top.Set(100, 0);
 
-        // don't forget to add them to the UIState!
+        // Don't forget to add them to the UIState!
         Append(MyNormalSlot);
         Append(MyAccessorySlot);
+
+        // If you're going to hook into CustomItemSlot events, put them here, then unload them during MyMod.Unload()
+        MyNormalSlot.ItemChanged += ItemChanged;
+    }
+
+    private ItemChanged(CustomItemSlot slot, ItemChangedEventArgs e) {
+        // It's usually best to "encapsulate" data: that is, let the class that owns it handle it, while calling only
+        // public functions
+        Main.LocalPlayer.GetModPlayer<MyCustomSlotPlayer>().ItemChanged(slot, e);
+    }
+
+    // Unload the class by removing its event handlers
+    internal Unload() {
+        MyNormalSlot.ItemChanged -= ItemChanged;
     }
 }
 ```
@@ -63,7 +77,7 @@ public class MyMod : Mod {
     public MySlotUI SlotUI;
 
     public override void Load() {
-        // you can only display the ui to the local player -- prevent an error message!
+        // You can only display the UI to the local player -- prevent an error message!
         if(!Main.dedServ) {
             _myUserInterface = new UserInterface();
             SlotUI = new MySlotUI();
@@ -73,9 +87,14 @@ public class MyMod : Mod {
         }
     }
 
-    // make sure the ui can draw
+    public override void Unload() {
+        // Ensure that you unload the UI's event handlers here
+        SlotUI.Unload();
+    }
+
+    // Make sure the UI can draw
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) {
-        // this will draw on the same layer as the inventory
+        // This will draw on the same layer as the inventory
         int inventoryLayer = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Inventory"));
 
         if(inventoryLayer != -1) {
@@ -94,3 +113,61 @@ public class MyMod : Mod {
 }
 ```
 Then you can customize your item slot and add any additional functionality.
+## Storing item data in the ModPlayer class
+Uou should always store player-specific data in a `ModPlayer` subclass. One reason is items may be the same for all players on a server if each item is not stored individually for each player. A `ModPlayer` subclass should also control any of the player effects from custom equipment slots.
+
+At the very least, you should override `ModPlayer`'s
+
+* `Initialize()` - Ensure each custom item is initialized.
+* `OnEnterWorld()` - Reset the slots, place any items from save data in the slots, add events, etc.
+* `Kill()` - Drop items from the slots if desired.
+* `Save()` - Save item data to the save file.
+* `Load()` - Load item data from the save file.
+
+Here is an example `ModPlayer` subclass:
+```csharp
+public class MyCustomSlotPlayer : ModPlayer {
+    public Item MyCustomItem;
+
+    public override void Initialize() {
+        MyCustomItem = new Item();
+        // I believe this is optional, but it may help prevent errors
+        MyCustomItem.SetDefaults();
+    }
+
+    public override void OnEnterWorld(Player player) {
+        // When the player enters the world, equip the correct items
+        // SetItem() also fires the ItemChanged event by default
+        MyMod.SlotUI.MyNormalSlot.SetItem(MyCustomItem);
+    }
+
+    public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource) {
+        if(player.difficulty == 0) return;
+
+        // Ensure that the player drops items in the slot on death, if desired
+        player.QuickSpawnClonedItem(MyCustomItem);
+
+        // Remember that SetItem() fires the ItemChanged event, so if you have set up events then this will
+        // update MyCustomItem as desired
+        MyMod.SlotUI.MyNormalSlot.SetItem(MyCustomItem);
+    }
+
+    public void ItemChanged(CustomItemSlot slot, ItemChangedEventArgs e) {
+        // Here we update MyCustomItem when MyNormalSlot fires ItemChanged
+        MyCustomItem = e.NewItem.Clone();
+    }
+
+    // Ensure that the item is saved with the character
+    public override TagCompound Save() {
+        return new TagCompound {
+            { "mycustomitem", ItemIO.Save(MyCustomITem) }
+        };
+    }
+
+    // Ensure that the item loads with the character. This method is called before OnEnterWorld()
+    public override void Load(TagCompound tag) {
+        if(tag.ContainsKey("mycustomitem"))
+            MyCustomItem = ItemIO.Load(tag.GetCompound("mycustomitem"));
+    }
+}
+```
