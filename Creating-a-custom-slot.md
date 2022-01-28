@@ -114,7 +114,7 @@ public class MyMod : Mod {
 ```
 Then you can customize your item slot and add any additional functionality.
 ## Storing item data in the ModPlayer class
-Uou should always store player-specific data in a `ModPlayer` subclass. One reason is items may be the same for all players on a server if each item is not stored individually for each player. A `ModPlayer` subclass should also control any of the player effects from custom equipment slots.
+You should always store player-specific data in a `ModPlayer` subclass. One reason is items may be the same for all players on a server if each item is not stored individually for each player. A `ModPlayer` subclass should also control any of the player effects from custom equipment slots.
 
 At the very least, you should override `ModPlayer`'s
 
