@@ -118,56 +118,51 @@ You should always store player-specific data in a `ModPlayer` subclass. One reas
 
 At the very least, you should override `ModPlayer`'s
 
-* `Initialize()` - Ensure each custom item is initialized.
 * `OnEnterWorld()` - Reset the slots, place any items from save data in the slots, add events, etc.
-* `Kill()` - Drop items from the slots if desired.
 * `Save()` - Save item data to the save file.
 * `Load()` - Load item data from the save file.
 
-Here is an example `ModPlayer` subclass:
+Optionally, you can also override `Kill()` to drop items from the slots if desired. This is unnecessary if using `ModAccessorySlot`.
+
+`PlayerData<T>` is a small utility class which can be used to store a value and its corresponding tag for saving and loading. Here is an example `ModPlayer` subclass:
 ```csharp
 public class MyCustomSlotPlayer : ModPlayer {
-    public Item MyCustomItem;
-
-    public override void Initialize() {
-        MyCustomItem = new Item();
-        // I believe this is optional, but it may help prevent errors
-        MyCustomItem.SetDefaults();
-    }
+    private PlayerData<Item> myCustomItem = new PlayerData<Item>("myitemtag", new Item());
 
     public override void OnEnterWorld(Player player) {
         // When the player enters the world, equip the correct items
         // SetItem() also fires the ItemChanged event by default
-        MyMod.SlotUI.MyNormalSlot.SetItem(MyCustomItem);
+        MyMod.SlotUI.MyNormalSlot.SetItem(myCustomItem.Value);
     }
 
     public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource) {
-        if(player.difficulty == 0) return;
+        if(player.difficulty == PlayerDifficultyID.Creative || player.difficulty == PlayerDifficultyID.SoftCore) {
+            return;
+        }
 
         // Ensure that the player drops items in the slot on death, if desired
-        player.QuickSpawnClonedItem(MyCustomItem);
+        Player.QuickSpawnClonedItem(Player.GetSource_Death(), myCustomItem.Value);
 
         // Remember that SetItem() fires the ItemChanged event, so if you have set up events then this will
-        // update MyCustomItem as desired
-        MyMod.SlotUI.MyNormalSlot.SetItem(MyCustomItem);
+        // update myCustomItem as desired
+        MyMod.SlotUI.MyNormalSlot.SetItem(new Item());
     }
 
     public void ItemChanged(CustomItemSlot slot, ItemChangedEventArgs e) {
-        // Here we update MyCustomItem when MyNormalSlot fires ItemChanged
-        MyCustomItem = e.NewItem.Clone();
+        // Here we update myCustomItem when MyNormalSlot fires ItemChanged
+        myCustomItem.Value = e.NewItem.Clone();
     }
 
     // Ensure that the item is saved with the character
     public override TagCompound Save() {
-        return new TagCompound {
-            { "mycustomitem", ItemIO.Save(MyCustomITem) }
-        };
+        tag.Add(myCustomItem.Tag, ItemIO.Save(myCustomItem.Value));
     }
 
-    // Ensure that the item loads with the character. This method is called before OnEnterWorld()
+    // Ensure that the item loads with the character. This method is called on the character select screen
     public override void Load(TagCompound tag) {
-        if(tag.ContainsKey("mycustomitem"))
-            MyCustomItem = ItemIO.Load(tag.GetCompound("mycustomitem"));
+        if(tag.ContainsKey(myCustomItem.Tag)) {
+            myCustomItem.Value = ItemIO.Load(tag.GetCompound(myCustomItem.Tag));
+        }
     }
 }
 ```
