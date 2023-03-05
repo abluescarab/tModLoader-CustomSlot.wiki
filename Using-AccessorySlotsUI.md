@@ -23,7 +23,7 @@ public class MyAccessorySlots : DraggableAccessorySlots {
 ```
 For other properties and methods, see [ModAccessorySlot](https://github.com/tModLoader/tModLoader/blob/1.4/patches/tModLoader/Terraria/ModLoader/ModAccessorySlot.cs).
 
-## Creating an AccessorySlotsUI subclass
+### Creating an AccessorySlotsUI subclass
 The next step, if desired, will be to create a new class that derives from `AccessorySlotsUI`.
 ```csharp
 public class MyModUI : AccessorySlotsUI {
